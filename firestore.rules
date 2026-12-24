@@ -1,0 +1,105 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection site (docId: 'config') -> fields:
+//   title: string (required, 1..140), authors: string (required, 0..200),
+//   notice: string (required, 0..500), abstract: string (required, 0..4000),
+//   hide: list<string> (required, subset of ['lab','results','method','refs']),
+//   updatedAt: timestamp (optional), updatedBy: string (optional, <= 128)
+// - Collection visits (docId: userId) -> fields:
+//   uid: string (required, <= 128), email: string (optional, <= 254),
+//   displayName: string (optional, <= 120), n: number (required, >= 1),
+//   lastVisitAt: timestamp (optional), updatedAt: timestamp (optional)
+// - Collection savedCases (docId: auto-id) -> fields:
+//   ownerId: string (required, immutable, == request.auth.uid, 1..128),
+//   alpha: number (required, -6..8), mach: number (required, 0..0.75),
+//   cl: number (required, -10..10), minCp: number (required, -20..2),
+//   pgFactor: number (required, 1..5), criticalMach: number (required, 0..1),
+//   createdAt: timestamp (required, == request.time)
+//
+// Access Matrix:
+// - site/config: get = public (homepage content); list/create/update/delete = server-only (Admin SDK after verified admin check)
+// - visits/{userId}: get/list = admin only (verified email == annajovita27@gmail.com); create/update/delete = server-only (Admin SDK atomic increment)
+// - savedCases/{caseId}: get/list/delete = owner only (resource.data.ownerId == request.auth.uid); create = authenticated owner with strict schema & range checks; update = denied (immutable)
+// - all other paths: denied by default
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email == 'annajovita27@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidSavedCase(data) {
+      return hasRequiredFields([
+          'ownerId', 'alpha', 'mach', 'cl', 'minCp', 'pgFactor', 'criticalMach', 'createdAt'
+        ])
+        && hasOnlyAllowedFields([
+          'ownerId', 'alpha', 'mach', 'cl', 'minCp', 'pgFactor', 'criticalMach', 'createdAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.alpha is number
+        && data.alpha >= -6
+        && data.alpha <= 8
+        && data.mach is number
+        && data.mach >= 0
+        && data.mach <= 0.75
+        && data.cl is number
+        && data.cl >= -10
+        && data.cl <= 10
+        && data.minCp is number
+        && data.minCp >= -20
+        && data.minCp <= 2
+        && data.pgFactor is number
+        && data.pgFactor >= 1
+        && data.pgFactor <= 5
+        && data.criticalMach is number
+        && data.criticalMach >= 0
+        && data.criticalMach <= 1
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    // Singleton public homepage content; mutations go exclusively through server Admin SDK
+    match /site/{docId} {
+      allow get: if docId == 'config';
+      allow list, create, update, delete: if false;
+    }
+
+    // Signed-in visitor telemetry; readable only by verified admin, writable only by server Admin SDK
+    match /visits/{userId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Private saved simulation cases per signed-in user
+    match /savedCases/{caseId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidSavedCase(request.resource.data);
+      allow update: if false;
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

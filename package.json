@@ -1,0 +1,15 @@
+{
+  "name": "naca0012-mach-number-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NACA 0012 Mach Number Lab with separated public user view and server-secured admin console",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/firebase-client.js && node --check public/app.js && node --check public/admin/admin.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "firebase-admin": "^13.4.0"
+  }
+}

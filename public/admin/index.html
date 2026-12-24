@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Admin Console — NACA 0012 Mach Number Lab</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav aria-label="Admin navigation">
+        <span class="badge">Admin Console</span>
+        <a href="/">View Public Lab</a>
+      </nav>
+      <div class="auth-bar">
+        <span id="adminUserLabel" class="user-pill" hidden></span>
+        <button id="adminSignOutBtn" class="sm secondary" type="button" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="loginView" class="auth-gate card">
+      <h1>Administrator Sign In</h1>
+      <p>Sign in with the authorized administrator Google account to manage content, visibility, and visitor analytics.</p>
+      <div class="btn-row" style="justify-content:center">
+        <button id="adminSignInBtn" type="button">Sign in with Google</button>
+        <a id="adminOpenBrowserLink" class="btn-link secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>Open in Browser to Sign In</a>
+      </div>
+      <p id="loginStatus" class="status-msg" role="status" style="margin-top:12px"></p>
+    </section>
+
+    <section id="deniedView" class="auth-gate card" hidden>
+      <h1>Access Denied</h1>
+      <p id="deniedMsg">This account does not have administrator access. Regular users cannot view stats or modify lab settings.</p>
+      <div class="btn-row" style="justify-content:center">
+        <a class="btn-link" href="/">Return to Lab</a>
+        <button id="deniedSignOutBtn" class="secondary" type="button">Switch Account</button>
+      </div>
+    </section>
+
+    <section id="adminPanel" hidden>
+      <h1>Admin panel</h1>
+      <p class="subtitle">Changes published here update the public NACA 0012 Lab immediately.</p>
+
+      <div class="grid">
+        <div class="card">People logged in<b id="people">0</b></div>
+        <div class="card">Total visits<b id="visits">0</b></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0">Site content</h2>
+        <label class="field" for="f_title">
+          <span>Title</span>
+          <input id="f_title" maxlength="140">
+        </label>
+        <label class="field" for="f_authors">
+          <span>Authors and college</span>
+          <input id="f_authors" maxlength="200">
+        </label>
+        <label class="field" for="f_notice">
+          <span>Announcement (blank hides it)</span>
+          <input id="f_notice" maxlength="500">
+        </label>
+        <label class="field" for="f_abstract">
+          <span>Abstract</span>
+          <textarea id="f_abstract" rows="5" maxlength="4000"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Sections shown to users</span>
+        </label>
+        <div id="toggles" class="toggles"></div>
+
+        <div class="btn-row">
+          <button id="pubBtn" type="button">Save changes</button>
+          <span id="saveMsg" class="status-msg" role="status"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0">Recent signed-in visitors</h2>
+        <table>
+          <thead>
+            <tr>
+              <th class="left">User</th>
+              <th class="left">Email</th>
+              <th>Visits</th>
+              <th>Last seen</th>
+            </tr>
+          </thead>
+          <tbody id="visitorsBody">
+            <tr><td colspan="4" class="left" style="color:var(--mute)">No signed-in visits recorded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

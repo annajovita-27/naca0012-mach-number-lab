@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "Site Configuration",
+      "description": "Publicly readable lab content and section visibility managed exclusively by the administrator.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Main page title",
+          "maxLength": 140
+        },
+        "authors": {
+          "type": "string",
+          "description": "Authors and department/college line",
+          "maxLength": 200
+        },
+        "notice": {
+          "type": "string",
+          "description": "Optional announcement banner shown when non-empty",
+          "maxLength": 500
+        },
+        "abstract": {
+          "type": "string",
+          "description": "Study overview abstract paragraph",
+          "maxLength": 4000
+        },
+        "hide": {
+          "type": "array",
+          "description": "Section keys hidden from public visitors (subset of lab, results, method, refs)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server timestamp when configuration was last updated"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of administrator who saved the configuration",
+          "maxLength": 128
+        }
+      },
+      "required": ["title", "authors", "notice", "abstract", "hide"]
+    },
+    "VisitRecord": {
+      "title": "Signed-in Visit Record",
+      "description": "Per-user signed-in visit counter written only by the backend API and readable only by the administrator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the visitor",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified email of the visitor",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the visitor",
+          "maxLength": 120
+        },
+        "n": {
+          "type": "number",
+          "description": "Cumulative signed-in visit count"
+        },
+        "lastVisitAt": {
+          "type": "string",
+          "description": "Server timestamp of the most recent recorded visit"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server timestamp of the last update"
+        }
+      },
+      "required": ["uid", "n"]
+    },
+    "SavedCase": {
+      "title": "Saved Simulation Case",
+      "description": "A user's saved NACA 0012 simulation run, private to its owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who saved the case",
+          "maxLength": 128
+        },
+        "alpha": {
+          "type": "number",
+          "description": "Angle of attack in degrees (-6 to 8)"
+        },
+        "mach": {
+          "type": "number",
+          "description": "Freestream Mach number (0 to 0.75)"
+        },
+        "cl": {
+          "type": "number",
+          "description": "Prandtl-Glauert lift coefficient"
+        },
+        "minCp": {
+          "type": "number",
+          "description": "Minimum corrected pressure coefficient"
+        },
+        "pgFactor": {
+          "type": "number",
+          "description": "Prandtl-Glauert compressibility factor"
+        },
+        "criticalMach": {
+          "type": "number",
+          "description": "Estimated critical Mach number"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server timestamp when the case was saved"
+        }
+      },
+      "required": ["ownerId", "alpha", "mach", "cl", "minCp", "pgFactor", "criticalMach", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site/{docId}": {
+      "schema": "SiteConfig",
+      "description": "Singleton public lab config document at /site/config (read public, write server-only by admin)"
+    },
+    "/visits/{userId}": {
+      "schema": "VisitRecord",
+      "description": "Signed-in visit counts per user (read admin-only, write server-only)"
+    },
+    "/savedCases/{caseId}": {
+      "schema": "SavedCase",
+      "description": "Private saved simulation cases per signed-in user (owner read/create/delete only)"
+    }
+  }
+}

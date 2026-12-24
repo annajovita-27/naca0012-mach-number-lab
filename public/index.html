@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>NACA 0012 Mach Number Lab</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav id="nav" aria-label="Primary navigation">
+        <a href="#home">Overview</a>
+        <a href="#lab">Simulator</a>
+        <a href="#results">Results</a>
+        <a href="#method">Method</a>
+        <a href="#refs">References</a>
+      </nav>
+      <div class="auth-bar">
+        <span id="userLabel" class="user-pill" hidden></span>
+        <button id="signInBtn" class="sm secondary" type="button">Sign in with Google</button>
+        <button id="signOutBtn" class="sm secondary" type="button" hidden>Sign out</button>
+        <a id="openBrowserLink" class="btn-link sm secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>Open in Browser to Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="site">
+    <section id="home">
+      <h1 id="title">Mach Number Effects on the NACA 0012 Airfoil</h1>
+      <p id="authors" class="subtitle">Department of Aeronautical Engineering</p>
+      <p class="note info" id="notice" hidden></p>
+      <div class="card" id="abstract">This study examines how freestream Mach number changes the pressure distribution and lift of the symmetric NACA 0012 airfoil, using an inviscid baseline with the Prandtl–Glauert correction. At 2° angle of attack the estimated critical Mach number is about 0.64.</div>
+    </section>
+
+    <section id="lab">
+      <h2>Simulator</h2>
+      <div class="card">
+        <div class="slider-grid">
+          <label for="a">
+            <div class="slider-head"><span>Angle of attack</span><b id="av">2°</b></div>
+            <input type="range" id="a" min="-6" max="8" step="0.5" value="2">
+          </label>
+          <label for="m">
+            <div class="slider-head"><span>Mach number</span><b id="mv">0.30</b></div>
+            <input type="range" id="m" min="0" max="0.75" step="0.01" value="0.3">
+          </label>
+        </div>
+      </div>
+
+      <p class="note" id="warn">Subcritical flow: the Prandtl–Glauert estimate applies.</p>
+      <div class="grid" id="out"></div>
+
+      <div class="card">
+        <div class="plot-caption">Pressure coefficient along the chord (blue upper, red lower, dashed sonic limit)</div>
+        <svg id="cp" viewBox="0 0 400 260" role="img" aria-label="Pressure coefficient along the chord"></svg>
+      </div>
+
+      <div class="card">
+        <div class="plot-caption">Lift coefficient against Mach number (dashed beyond critical Mach)</div>
+        <svg id="cl" viewBox="0 0 400 220" role="img" aria-label="Lift coefficient against Mach number"></svg>
+      </div>
+
+      <div class="btn-row">
+        <button id="saveBtn" type="button">Save case</button>
+        <button id="csvBtn" class="secondary" type="button">Download Cp data (CSV)</button>
+        <span id="saveStatus" class="status-msg" role="status"></span>
+      </div>
+
+      <div class="card" id="cbox" hidden>
+        <div class="plot-caption">Your saved simulation cases (private to your account)</div>
+        <table>
+          <thead>
+            <tr>
+              <th>α (°)</th>
+              <th>Mach</th>
+              <th>CL</th>
+              <th>Min Cp</th>
+              <th>Mcr</th>
+              <th aria-label="Actions"></th>
+            </tr>
+          </thead>
+          <tbody id="cases"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="results">
+      <h2>Report results at α = 2°</h2>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Mach</th>
+              <th>PG factor</th>
+              <th>Min Cp</th>
+              <th>CL (2πα/β)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>0.30</td><td>1.0483</td><td>−0.8324</td><td>0.2299</td></tr>
+            <tr><td>0.50</td><td>1.1547</td><td>−0.9169</td><td>0.2533</td></tr>
+            <tr><td>0.70</td><td>1.4003</td><td>−1.1120*</td><td>0.3071*</td></tr>
+          </tbody>
+        </table>
+        <p class="plot-caption" style="margin:10px 0 0">* Beyond the critical Mach number of about 0.64, so linear theory is not valid. SU2 results at Mach 0.80 and 0.85 are not yet available.</p>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2>Method and limitations</h2>
+      <div class="card">
+        <p>Geometry follows the NACA four-digit thickness equation. The report’s baseline is a 160-node inviscid XFOIL solution. The simulator independently solves a 120-panel Hess–Smith method in your browser (closed trailing edge), so its values differ slightly from XFOIL.</p>
+        <p>Compressibility uses Prandtl–Glauert: Cp = Cp₀ / √(1 − M²). The critical Mach number is where the minimum corrected Cp reaches the isentropic sonic value. The model is inviscid: no drag, stall or shocks.</p>
+      </div>
+    </section>
+
+    <section id="refs">
+      <h2>References</h2>
+      <div class="card">
+        <p>Abbott, I. H. and von Doenhoff, A. E. (1959). <i>Theory of Wing Sections</i>. Dover.</p>
+        <p>Glauert, H. (1928). The effect of compressibility on the lift of an aerofoil. <i>Proc. R. Soc. A</i>, 118.</p>
+        <p>Hess, J. L. and Smith, A. M. O. (1967). Calculation of potential flow about arbitrary bodies. <i>Prog. Aerosp. Sci.</i>, 8.</p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      Signed-in visits are counted and visible to the site administrator.
+    </footer>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
